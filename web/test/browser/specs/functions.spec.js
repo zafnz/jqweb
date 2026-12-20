@@ -169,7 +169,9 @@ test('Tab takes a name with its parentheses and the caret inside', async ({ page
 
 test('typing the parenthesis by hand does not add the closing one', async ({ page }) => {
   await type(page, '.items[]');
-  await type(page, '.items[] | select(');
+  await type(page, '.items[] | sel');
+  await page.locator('#q').pressSequentially('ect(');
+  await settle(page);
   const got = await view(page);
   expect.soft(got.box).toBe('.items[] | select(');
   expect.soft(got.listHidden, 'with no list').toBe(true);

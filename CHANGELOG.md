@@ -9,6 +9,12 @@ above the commit list GoReleaser generates.
 
 ## [Unreleased]
 
+### Changed
+
+- Picking a function name that needs an argument, such as `select`, now fills the
+  box with `select()` and puts the cursor between the parentheses. Completion
+  keeps working for a name typed inside them.
+
 ## [1.0.0] - 2026-10-19
 
 ### JSON streams

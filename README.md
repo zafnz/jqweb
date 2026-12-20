@@ -158,7 +158,8 @@ written; a name that no key starts with runs as written too.
 A function name is completed the same way: `.[] | joi` drops down `join(sep)`
 with what it does beside it, and on `jq` a bare `len` drops down `length`. A
 whole name that still needs an argument, such as `join`, stays on the list
-until the argument is typed. Enter runs the text as written.
+until the argument is typed. Picking one puts it in the box with its
+parentheses and the cursor between them. Enter runs the text as written.
 
 This is a subset of jq, not all of it. Paths, `[]`, slices, `|`, `,`, `//`,
 `?`, comparisons, arithmetic, `if/then/elif/else/end`, array and object

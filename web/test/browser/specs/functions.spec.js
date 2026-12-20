@@ -18,6 +18,11 @@ const offered = (page) => page.evaluate(() =>
     doc: __t.text(__t.$('.sgn', row))
   })));
 
+const caret = (page) => page.evaluate(() => ({
+  start: __t.$('#q').selectionStart,
+  end: __t.$('#q').selectionEnd
+}));
+
 /* The box, the message under it, the list and the count. fault is null while
    no message shows. */
 const view = (page) => page.evaluate(() => ({
@@ -113,13 +118,16 @@ test('picking a name that needs an argument fills the box without running it', a
   await page.locator('#suggest .sg').first().locator('.sgq').click();
   await settle(page);
   const picked = await view(page);
-  expect.soft(picked.box, 'clicking one puts the name in the box').toBe('.items[] | select(');
+  expect.soft(picked.box, 'clicking one puts the name in the box with its parentheses').toBe('.items[] | select()');
+  expect.soft(await caret(page), 'and the caret between them').toEqual({ start: 18, end: 18 });
   expect.soft(picked.fault, 'without an error for the missing argument').toBe(null);
   expect.soft(picked.stats, 'and the view stays').toBe('10 results');
 
-  /* Typing the argument runs as usual. */
-  await type(page, '.items[] | select(.kind == "Pod")');
+  /* Typing the argument at the caret runs as usual. */
+  await page.locator('#q').pressSequentially('.kind == "Pod"');
+  await settle(page);
   const typed = await view(page);
+  expect.soft(typed.box, 'the argument goes inside').toBe('.items[] | select(.kind == "Pod")');
   expect.soft(typed.fault, 'the finished query runs').toBe(null);
   expect.soft(typed.stats, 'and narrows the ten').toMatch(/^[1-9] results?$/);
 
@@ -146,4 +154,63 @@ test('on auto a bare word is still text to find', async ({ page }) => {
   const got = await view(page);
   expect.soft(got.listHidden, 'no list opens').toBe(true);
   expect.soft(got.stats, 'the document was searched').toMatch(/match(es)?$/);
+});
+
+test('Tab takes a name with its parentheses and the caret inside', async ({ page }) => {
+  await type(page, '.items[]');
+  await type(page, '.items[] | sel');
+  await page.locator('#q').press('Tab');
+  await settle(page);
+  const got = await view(page);
+  expect.soft(got.box).toBe('.items[] | select()');
+  expect.soft(await caret(page)).toEqual({ start: 18, end: 18 });
+  expect.soft(got.fault).toBe(null);
+});
+
+test('typing the parenthesis by hand does not add the closing one', async ({ page }) => {
+  await type(page, '.items[]');
+  await type(page, '.items[] | select(');
+  const got = await view(page);
+  expect.soft(got.box).toBe('.items[] | select(');
+  expect.soft(got.listHidden, 'with no list').toBe(true);
+});
+
+test('a name typed inside the parentheses of a picked function completes', async ({ page }) => {
+  await type(page, '.items | ma');
+  await page.locator('#q').press('Tab');
+  await settle(page);
+  expect.soft((await view(page)).box).toBe('.items | map()');
+
+  await page.locator('#q').pressSequentially('sel');
+  await settle(page);
+  const listed = await view(page);
+  expect.soft(listed.fault, 'no error while the name is on its way').toBe(null);
+  expect.soft((await offered(page)).map((r) => r.sig)).toEqual(['select(f)']);
+
+  await page.locator('#q').press('Tab');
+  await settle(page);
+  const inner = await view(page);
+  expect.soft(inner.box).toBe('.items | map(select())');
+  expect.soft(await caret(page)).toEqual({ start: 20, end: 20 });
+
+  await page.locator('#q').pressSequentially('.kind == "Pod"');
+  await settle(page);
+  const ran = await view(page);
+  expect.soft(ran.box).toBe('.items | map(select(.kind == "Pod"))');
+  expect.soft(ran.fault).toBe(null);
+  expect.soft(ran.stats).toMatch(/result/);
+});
+
+test('a bare name picked inside parentheses runs', async ({ page }) => {
+  await type(page, '.items | ma');
+  await page.locator('#q').press('Tab');
+  await settle(page);
+  await page.locator('#q').pressSequentially('len');
+  await settle(page);
+  await page.locator('#q').press('Tab');
+  await settle(page);
+  const got = await view(page);
+  expect.soft(got.box).toBe('.items | map(length)');
+  expect.soft(got.fault).toBe(null);
+  expect.soft(got.stats).toMatch(/result/);
 });

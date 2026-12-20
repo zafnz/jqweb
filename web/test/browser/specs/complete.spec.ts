@@ -173,7 +173,7 @@ test('Tab takes a completion', async ({ page }) => {
   await page.locator('#q').press('Tab');
   await settle(page);
   const call = await state();
-  expect.soft(call.box, 'Tab finishes a function name').toBe('.items[] | join(');
+  expect.soft(call.box, 'Tab finishes a function name').toBe('.items[] | join()');
   expect.soft(call.focused, 'with the box still focused').toBe(true);
 
   /* Inside the debounce the narrowed list is the one Tab reads. */

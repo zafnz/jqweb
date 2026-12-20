@@ -367,7 +367,7 @@ const offered = (partial: string) => functionCompletions(partial).hints.map((h) 
 test('functionCompletions offers the names that continue a partial', () => {
   const got = functionCompletions('ma');
   assert.strictEqual(got.exact, false);
-  assert.deepStrictEqual(got.hints.map((h) => h.q), ['map(', 'map_values(', 'match(', 'max', 'max_by(']);
+  assert.deepStrictEqual(got.hints.map((h) => h.q), ['map()', 'map_values()', 'match()', 'max', 'max_by()']);
   assert.deepStrictEqual(offered('len'), ['length']);
   assert.deepStrictEqual(offered('@b'), ['@base64', '@base64d']);
   assert.deepStrictEqual(offered('zz'), []);
@@ -378,7 +378,7 @@ test('a name that takes an argument in every form is offered with its paren', ()
      the list until the argument is typed. */
   const join = functionCompletions('join');
   assert.strictEqual(join.exact, false);
-  assert.deepStrictEqual(join.hints.map((h) => h.q), ['join(']);
+  assert.deepStrictEqual(join.hints.map((h) => h.q), ['join()']);
   /* "first" takes an argument or not, so the bare form is what runs, and so
      does a name that takes none. */
   assert.strictEqual(functionCompletions('first').exact, true);
@@ -394,7 +394,7 @@ test('every hint carries its signature and what it does', () => {
   const all = functionCompletions('').hints;
   assert.ok(all.length > 100, `only ${all.length} hints`);
   for (const h of all) {
-    assert.ok(h.sig.includes(h.q.replace(/\($/, '')), `${h.q}: signature ${h.sig}`);
+    assert.ok(h.sig.includes(h.q.replace(/\(\)$/, '')), `${h.q}: signature ${h.sig}`);
     assert.match(h.doc, /^\S/, h.q);
   }
 });

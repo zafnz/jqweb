@@ -56,6 +56,7 @@ export const DOCS: Record<string, [string, string]> = {
   if: ['if c then a else b end', 'a when c is true, else b'],
   implode: ['implode', 'a string from an array of code points'],
   in: ['in(c)', 'true when c has the input as a key or index'],
+  IN: ['IN(s), IN(source; s)', 'true when the input, or a source output, is an output of s'],
   index: ['index(s)', 'where s first occurs, or null'],
   indices: ['indices(s)', 'every position where s occurs'],
   inside: ['inside(x)', 'true when x contains the input'],

@@ -166,8 +166,8 @@ This is a subset of jq, not all of it. Paths, `[]`, slices, `|`, `,`, `//`,
 construction, and around 100 builtins:
 
 - **picking things out** — `select`, `map`, `map_values`, `keys`, `length`,
-  `type`, `has`, `in`, `contains`, `inside`, `any`, `all`, `first`, `last`,
-  `limit`, `range`, `recurse`, `walk`, `paths`, `getpath`, `isempty`,
+  `type`, `has`, `in`, `IN`, `contains`, `inside`, `any`, `all`, `first`,
+  `last`, `limit`, `range`, `recurse`, `walk`, `paths`, `getpath`, `isempty`,
   `while`, `until`
 - **rearranging** — `to_entries`, `from_entries`, `with_entries`, `add`,
   `sort`, `sort_by`, `group_by`, `unique`, `unique_by`, `min_by`, `max_by`,

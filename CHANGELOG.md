@@ -15,6 +15,10 @@ above the commit list GoReleaser generates.
   box with `select()` and puts the cursor between the parentheses. Completion
   keeps working for a name typed inside them.
 
+### Added
+
+- The `IN` builtin, as in `select(.kind | IN("Service", "Deployment"))`.
+
 ## [1.0.0] - 2026-10-19
 
 ### JSON streams

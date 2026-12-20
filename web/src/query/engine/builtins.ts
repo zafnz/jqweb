@@ -568,6 +568,15 @@ export const builtins: Record<string, Builtin> = {
   'all/2': function (x, a, emit) {
     emit(some(a[0], x, function (v) { return some(a[1], v, falsy); }) ? FALSE : TRUE);
   },
+  /* IN(src; s) loops over s on the outside, as jq's == does. */
+  'IN/1': function (x, a, emit) {
+    emit(some(a[0], x, function (v) { return equal(v, x); }) ? TRUE : FALSE);
+  },
+  'IN/2': function (x, a, emit) {
+    emit(some(a[1], x, function (w) {
+      return some(a[0], x, function (v) { return equal(v, w); });
+    }) ? TRUE : FALSE);
+  },
 
   'min/0': function (x, _a, emit) { emit(pick(wantType(x, 'array', 'min').v, null, -1)); },
   'max/0': function (x, _a, emit) { emit(pick(wantType(x, 'array', 'max').v, null, 1)); },

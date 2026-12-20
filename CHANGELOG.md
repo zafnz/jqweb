@@ -9,6 +9,8 @@ above the commit list GoReleaser generates.
 
 ## [Unreleased]
 
+## [1.1.0] - 2026-12-20
+
 ### Changed
 
 - Picking a function name that needs an argument, such as `select`, now fills the
@@ -353,7 +355,8 @@ The first release: a JSON document rendered as one self-contained HTML page,
 served or written to a file, with a flag to open a browser on it and a flag to
 report the version.
 
-[Unreleased]: https://github.com/zafnz/jqweb/compare/v1.0.0...HEAD
+[Unreleased]: https://github.com/zafnz/jqweb/compare/v1.1.0...HEAD
+[1.1.0]: https://github.com/zafnz/jqweb/compare/v1.0.0...v1.1.0
 [1.0.0]: https://github.com/zafnz/jqweb/compare/v0.10.1...v1.0.0
 [0.10.1]: https://github.com/zafnz/jqweb/compare/v0.10.0...v0.10.1
 [0.10.0]: https://github.com/zafnz/jqweb/compare/v0.9.0...v0.10.0

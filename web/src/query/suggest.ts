@@ -354,7 +354,7 @@ export interface PartialCall {
 }
 
 /* One name that could finish a partial: q is what goes in the box, the name
-   with a "(" after it when every form of it takes an argument, and sig and
+   with "()" after it when every form of it takes an argument, and sig and
    doc are its signature and what it does, from docs.ts. */
 export interface Hint {
   q: string;
@@ -408,7 +408,7 @@ export function functionCompletions(partial: string): Hints {
     const forms = counts[name];
     const bare = !forms || forms.indexOf(0) >= 0;
     if (name === partial && bare) exact = true;
-    hints.push({ q: bare ? name : name + '(', sig: DOCS[name][0], doc: DOCS[name][1] });
+    hints.push({ q: bare ? name : name + '()', sig: DOCS[name][0], doc: DOCS[name][1] });
   }
   return { exact: exact, hints: hints };
 }

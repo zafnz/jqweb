@@ -34,6 +34,8 @@ interface Row {
   shape?: Shape;
   plain?: boolean;
   name?: string;
+  caret?: number;
+  open?: boolean;
 }
 
 export function jqui(page: QueryHost): QueryUI {
@@ -328,12 +330,29 @@ export function jqui(page: QueryHost): QueryUI {
   /* Offers completions for raw instead of running it, when there are any.
      True means it did and the caller has nothing to run. */
   function complete(raw: string): boolean {
-    return completeKey(raw) || completeCall(raw);
+    const box = boxParts(raw);
+    return completeKey(box) || completeCall(box);
+  }
+
+  /* What completion reads. Picking a function leaves the caret inside its
+     parentheses, "map(|)", so the name being typed is the text before the
+     caret and the closing parentheses after it are carried along. Anything
+     else after the caret makes the whole box the text, as it is when the
+     caret is elsewhere or the box is not being typed in. */
+  function boxParts(raw: string): { head: string; tail: string } {
+    const whole = { head: raw, tail: '' };
+    const at = input.selectionStart;
+    if (document.activeElement !== input || at === null || at !== input.selectionEnd) return whole;
+    if (input.value.trim() !== raw) return whole;
+    const head = input.value.slice(0, at);
+    const tail = input.value.slice(at);
+    if (!tail || !/^\s*\)[\s)]*$/.test(tail)) return whole;
+    return { head: head.trim(), tail: tail.trimEnd() };
   }
 
   /* The keys that could finish a trailing field name. */
-  function completeKey(raw: string): boolean {
-    const split = splitPartial(raw);
+  function completeKey(box: { head: string; tail: string }): boolean {
+    const split = splitPartial(box.head);
     if (!split) return false;
     let out: ValueNode[];
     try {
@@ -347,8 +366,10 @@ export function jqui(page: QueryHost): QueryUI {
       /* pathText writes the segment as jq would -- .name, or ["a b"] for a
          key that needs quoting, whose leading dot goes when it is a suffix. */
       const seg = pathText([{ key: k.key }]);
+      const at = split.lead ? split.lead + seg.replace(/^\.\[/, '[') : seg;
       return {
-        q: split.lead ? split.lead + seg.replace(/^\.\[/, '[') : seg,
+        q: at + box.tail,
+        caret: at.length,
         name: k.key,
         label: k.n === comp.objects ? '' : 'on ' + k.n + ' of ' + comp.objects,
         count: null
@@ -361,13 +382,24 @@ export function jqui(page: QueryHost): QueryUI {
   }
 
   /* The builtins that could finish a trailing function name. */
-  function completeCall(raw: string): boolean {
-    const call = splitCall(raw);
+  function completeCall(box: { head: string; tail: string }): boolean {
+    const call = splitCall(box.head);
     if (!call) return false;
     const found = functionCompletions(call.partial);
     if (found.exact || !found.hints.length) return false;
     rows = found.hints.map(function (h): Row {
-      return { q: call.lead + h.q, name: h.q.replace(/\($/, ''), text: h.sig, label: h.doc, hint: true, count: null };
+      const open = h.q.slice(-2) === '()';
+      const at = call.lead + h.q;
+      return {
+        q: at + box.tail,
+        caret: open ? at.length - 1 : at.length,
+        open: open,
+        name: h.q.replace(/\(\)$/, ''),
+        text: h.sig,
+        label: h.doc,
+        hint: true,
+        count: null
+      };
     });
     completionLead = call.lead;
     draw();
@@ -436,11 +468,13 @@ export function jqui(page: QueryHost): QueryUI {
      history entry; stepping through the list goes by the usual timing. */
   function pick(i: number, how?: EntryWrite): void {
     input.value = rows[i].q;
+    const caret = rows[i].caret;
+    if (caret !== undefined) input.setSelectionRange(caret, caret);
     mark(i);
-    /* A function still waiting for its argument is left in the box: run as
-       written it could only fail, and the next keystroke runs the box as
-       usual. */
-    if (rows[i].q.slice(-1) === '(') return;
+    /* A function still waiting for its argument is left in the box with the
+       caret between its parentheses: run as written it could only fail, and
+       the next keystroke runs the box as usual. */
+    if (rows[i].open) return;
     if (run(rows[i].q)) page.record(how);
   }
 
@@ -463,7 +497,8 @@ export function jqui(page: QueryHost): QueryUI {
   input.addEventListener('input', function () {
     const raw = input.value.trim();
     if (completing && completionLead !== null && wants(raw)) {
-      const split = rows[0]?.hint ? splitCall(raw) : splitPartial(raw);
+      const head = boxParts(raw).head;
+      const split = rows[0]?.hint ? splitCall(head) : splitPartial(head);
       if (split && split.lead === completionLead) {
         rows = rows.filter(function (row) { return row.name?.startsWith(split.partial); });
         if (rows.length) {
